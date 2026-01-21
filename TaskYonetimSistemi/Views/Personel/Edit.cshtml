@@ -1,0 +1,35 @@
+﻿@model TaskYonetimSistemi.Models.Personel
+
+@{
+    ViewData["Title"] = "Personeli Düzenle";
+}
+
+<div class="container mt-4">
+    <h3>Personel Bilgilerini Düzenle</h3>
+    <hr />
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Ad</label>
+                    <input asp-for="Ad" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Soyad</label>
+                    <input asp-for="Soyad" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-warning">Güncelle</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+</div>

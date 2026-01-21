@@ -1,0 +1,36 @@
+﻿@model TaskYonetimSistemi.Models.Personel
+
+@{
+    ViewData["Title"] = "Yeni Personel";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h3>Yeni Personel Ekle</h3>
+            <hr />
+
+            <form asp-action="Create" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label">Ad</label>
+                    <input asp-for="Ad" class="form-control" placeholder="Örn: Ahmet" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Soyad</label>
+                    <input asp-for="Soyad" class="form-control" placeholder="Örn: Yılmaz" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="ahmet@sirket.com" />
+                </div>
+
+                <button type="submit" class="btn btn-success">Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+
+        </div>
+    </div>
+</div>

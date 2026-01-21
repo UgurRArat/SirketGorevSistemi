@@ -1,0 +1,248 @@
+﻿<style>
+    /* Sabit Yuvarlak Buton */
+    .chat-btn-container {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+    }
+
+    .chat-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #4e73df, #224abe);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(78, 115, 223, 0.4);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(78, 115, 223, 0.6);
+        }
+
+    /* Sohbet Penceresi */
+    .chat-box {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        width: 350px;
+        height: 450px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+        z-index: 9999;
+        display: none; /* Başlangıçta gizli */
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #e3e6f0;
+    }
+
+    /* Başlık */
+    .chat-header {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+        color: white;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Mesaj Alanı */
+    .chat-body {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background-color: #f8f9fc;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* Alt Kısım (Input) */
+    .chat-footer {
+        padding: 10px;
+        background: white;
+        border-top: 1px solid #e3e6f0;
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Mesaj Balonları */
+    .message {
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .bot-message {
+        align-self: flex-start;
+        background-color: #e9ecef;
+        color: #333;
+        border-bottom-left-radius: 2px;
+    }
+
+    .user-message {
+        align-self: flex-end;
+        background-color: #4e73df;
+        color: white;
+        border-bottom-right-radius: 2px;
+    }
+
+    /* Yazıyor Animasyonu */
+    .typing-indicator {
+        font-size: 0.8rem;
+        color: #888;
+        font-style: italic;
+        margin-left: 10px;
+        display: none;
+    }
+
+    /* ------------------------------------------- */
+    /* MOBİL İÇİN ÖZEL AYARLAR (Media Query)       */
+    /* ------------------------------------------- */
+    @@media (max-width: 576px) {
+        /* Butonu biraz küçült ve yukarı al */
+        .chat-btn
+
+    {
+        width: 50px;
+        height: 50px;
+    }
+
+    .chat-btn-container {
+        bottom: 20px;
+        right: 20px;
+    }
+
+    /* Sohbet penceresini tam ekran yap */
+    .chat-box {
+        width: 90%;
+        right: 5%;
+        bottom: 80px;
+        height: 60vh;
+    }
+
+    }
+</style>
+
+<div class="chat-btn-container">
+    <button class="chat-btn" onclick="toggleChat()">
+        <i class="bi bi-chat-dots-fill fs-3"></i>
+    </button>
+</div>
+
+<div class="chat-box" id="liveChatBox">
+
+    <div class="chat-header">
+        <div class="d-flex align-items-center">
+            <div class="bg-white text-primary rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 35px; height: 35px;">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div>
+                <h6 class="m-0 fw-bold">Canlı Destek</h6>
+                <small style="opacity: 0.8;">Çevrimiçi</small>
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="toggleChat()"></button>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+        <div class="message bot-message">
+            Merhaba! 👋 Size nasıl yardımcı olabilirim?
+        </div>
+    </div>
+
+    <div class="typing-indicator" id="typingIndicator">
+        Temsilci yazıyor...
+    </div>
+
+    <div class="chat-footer">
+        <input type="text" id="chatInput" class="form-control border-0 bg-light" placeholder="Mesajınızı yazın..." onkeypress="handleEnter(event)">
+        <button class="btn btn-primary rounded-circle" onclick="sendMessage()">
+            <i class="bi bi-send-fill"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    function toggleChat() {
+        var chatBox = document.getElementById('liveChatBox');
+        if (chatBox.style.display === 'none' || chatBox.style.display === '') {
+            chatBox.style.display = 'flex';
+            setTimeout(() => document.getElementById('chatInput').focus(), 100);
+        } else {
+            chatBox.style.display = 'none';
+        }
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    function sendMessage() {
+        var input = document.getElementById('chatInput');
+        var message = input.value.trim();
+
+        if (message === "") return;
+
+        addMessage(message, 'user-message');
+        input.value = '';
+
+        showTyping();
+
+        setTimeout(() => {
+            hideTyping();
+            var botReply = getBotReply(message);
+            addMessage(botReply, 'bot-message');
+        }, 1500);
+    }
+
+    function addMessage(text, className) {
+        var chatBody = document.getElementById('chatBody');
+        var msgDiv = document.createElement('div');
+        msgDiv.className = 'message ' + className;
+        msgDiv.innerText = text;
+        chatBody.appendChild(msgDiv);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function showTyping() {
+        document.getElementById('typingIndicator').style.display = 'block';
+        document.getElementById('chatBody').scrollTop = document.getElementById('chatBody').scrollHeight;
+    }
+
+    function hideTyping() {
+        document.getElementById('typingIndicator').style.display = 'none';
+    }
+
+    function getBotReply(msg) {
+        msg = msg.toLowerCase();
+
+        if (msg.includes("merhaba") || msg.includes("selam")) {
+            return "Merhabalar! Hoş geldiniz.";
+        }
+        else if (msg.includes("sorun") || msg.includes("hata") || msg.includes("çalışmıyor")) {
+            return "Anladım, yaşadığınız sorunu teknik ekibimize iletiyorum. Lütfen bekleyiniz.";
+        }
+        else if (msg.includes("maaş") || msg.includes("izin")) {
+            return "İnsan Kaynakları departmanı şu an meşgul, ancak talebinizi not aldım.";
+        }
+        else if (msg.includes("teşekkür")) {
+            return "Rica ederim, iyi çalışmalar dilerim! 😊";
+        }
+        else {
+            return "Bu konuda size yardımcı olabilmek için yetkili birime aktarıyorum. Kısa süre içinde dönüş yapılacaktır.";
+        }
+    }
+</script>

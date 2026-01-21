@@ -1,0 +1,175 @@
+﻿@model TaskYonetimSistemi.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4 mt-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+    </h1>
+
+    <button onclick="raporuOnizle()" class="btn btn-sm btn-primary shadow-sm">
+        <i class="bi bi-eye-fill me-1"></i> Raporu Önizle & İndir
+    </button>
+</div>
+
+<div class="row">
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start border-primary border-4 h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Toplam Personel
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            @Model.ToplamPersonel Kişi
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people-fill fs-2 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start border-success border-4 h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Aktif Görevler
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            @Model.AktifGorevSayisi Adet
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-list-task fs-2 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start border-warning border-4 h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Tamamlanma Oranı
+                        </div>
+
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            @{
+                                int oran = 0;
+                                if (Model.ToplamGorev > 0)
+                                {
+                                    oran = (Model.TamamlananGorevSayisi * 100) / Model.ToplamGorev;
+                                }
+                            }
+                            %@oran
+                        </div>
+
+                        <div class="progress progress-sm mt-2">
+                            <div class="progress-bar bg-warning" role="progressbar"
+                                 style="width: @oran%" aria-valuenow="@oran" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-clipboard-data fs-2 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card bg-primary text-white shadow h-100 py-2" style="background: linear-gradient(45deg, #4e73df, #224abe);">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="mb-0">Yeni Görev Ata</h6>
+                    <small>Hemen oluştur</small>
+                </div>
+                <a asp-controller="Gorev" asp-action="Create" class="btn btn-light btn-circle btn-sm shadow-sm">
+                    <i class="bi bi-plus-lg text-primary"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-white border-bottom-0">
+                <h6 class="m-0 font-weight-bold text-primary">Hoşgeldiniz</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <img class="img-fluid px-3 px-sm-4 mt-3 mb-4" style="width: 15rem;"
+                         src="https://cdn-icons-png.flaticon.com/512/7187/7187063.png" alt="...">
+                </div>
+                <p>Task Yönetim Sistemi, şirket içi verimliliği artırmak için tasarlanmıştır. Sol taraftaki veya yukarıdaki menüden işlemlere başlayabilirsiniz.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="raporModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Rapor Önizleme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body" id="raporModalBody">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Veriler hazırlanıyor...</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <a asp-controller="Home" asp-action="RaporIndir" class="btn btn-success">
+                    <i class="bi bi-download me-1"></i> Excel Olarak İndir
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function raporuOnizle() {
+            // 1. Modalı aç
+            var myModal = new bootstrap.Modal(document.getElementById('raporModal'));
+            myModal.show();
+
+            // 2. Yükleniyor simgesini göster (Eski veriyi temizle)
+            $('#raporModalBody').html('<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-2">Yükleniyor...</p></div>');
+
+            // 3. Controller'dan HTML verisini çek
+            $.ajax({
+                url: '/Home/RaporOnizleme',
+                type: 'GET',
+                success: function (data) {
+                    // Gelen tabloyu modal içine bas
+                    $('#raporModalBody').html(data);
+                },
+                error: function () {
+                    $('#raporModalBody').html('<div class="text-danger text-center"><i class="bi bi-exclamation-circle fs-1"></i><p>Veriler yüklenirken bir hata oluştu.</p></div>');
+                }
+            });
+        }
+    </script>
+}

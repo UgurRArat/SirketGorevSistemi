@@ -1,0 +1,38 @@
+﻿@model TaskYonetimSistemi.Models.Gorev
+
+<div class="container mt-4">
+    <h3>Görevi Düzenle</h3>
+    <hr />
+
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label class="form-label">Görev Başlığı</label>
+                <input asp-for="Baslik" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Durum</label>
+                <input asp-for="Durum" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Personel Değiştir</label>
+                <select asp-for="PersonelId" class="form-control" asp-items="ViewBag.Personeller">
+                    <option value="">-- Personel Seçin --</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-warning">Değişiklikleri Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+
+        </form>
+    </div>
+</div>

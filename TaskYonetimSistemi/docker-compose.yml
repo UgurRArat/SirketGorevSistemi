@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  # --- SİTE A (Port 8091) ---
+  taskapp_a:
+    image: taskyonetimsistemi:latest
+    container_name: site_a_yeni
+    ports:
+      - "8091:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      # Yeni SQL'e (sql_yeni) bağlanacak
+      - ConnectionStrings__DefaultConnection=Server=sql_yeni,1433;Database=TaskDb_A;User Id=sa;Password=Guclu.Sifre.123!;TrustServerCertificate=True;Encrypt=False;
+    depends_on:
+      - sql_yeni
+    restart: unless-stopped
+
+  # --- SİTE B (Port 8092) ---
+  taskapp_b:
+    image: taskyonetimsistemi:latest
+    container_name: site_b_yeni
+    ports:
+      - "8092:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sql_yeni,1433;Database=TaskDb_B;User Id=sa;Password=Guclu.Sifre.123!;TrustServerCertificate=True;Encrypt=False;
+    depends_on:
+      - sql_yeni
+    restart: unless-stopped
+
+  # --- SİTE C (Port 8093) ---
+  taskapp_c:
+    image: taskyonetimsistemi:latest
+    container_name: site_c_yeni
+    ports:
+      - "8093:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sql_yeni,1433;Database=TaskDb_C;User Id=sa;Password=Guclu.Sifre.123!;TrustServerCertificate=True;Encrypt=False;
+    depends_on:
+      - sql_yeni
+    restart: unless-stopped
+
+  # --- YENİ SQL SERVER (Port 1446) ---
+  sql_yeni:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_yeni
+    ports:
+      - "1446:1433"               # Dışarıya 1446 portundan açılıyor
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Guclu.Sifre.123!
+    volumes:
+      - sql_data_new:/var/opt/mssql
+
+volumes:
+  sql_data_new:

@@ -1,0 +1,62 @@
+﻿@model TaskYonetimSistemi.Models.RaporOnizlemeModel
+
+<ul class="nav nav-tabs" id="raporTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="personel-tab" data-bs-toggle="tab" data-bs-target="#personel-pane" type="button" role="tab">Personel Listesi</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="gorev-tab" data-bs-toggle="tab" data-bs-target="#gorev-pane" type="button" role="tab">Görev Listesi</button>
+    </li>
+</ul>
+
+<div class="tab-content border border-top-0 p-3 bg-white" id="raporTabContent" style="max-height: 400px; overflow-y: auto;">
+
+    <div class="tab-pane fade show active" id="personel-pane" role="tabpanel">
+        <table class="table table-sm table-bordered table-striped">
+            <thead class="table-primary">
+                <tr><th>ID</th><th>Ad Soyad</th><th>Email</th><th>Tarih</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Personeller)
+                {
+                    <tr>
+                        <td>@p.Id</td>
+                        <td>@p.Ad @p.Soyad</td>
+                        <td>@p.Email</td>
+                        <td>@p.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="tab-pane fade" id="gorev-pane" role="tabpanel">
+        <table class="table table-sm table-bordered table-striped">
+            <thead class="table-warning">
+                <tr><th>Başlık</th><th>Durum</th><th>Personel</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model.Gorevler)
+                {
+                    <tr>
+                        <td>@g.Baslik</td>
+                        <td>
+                            @if (g.Durum == "Tamamlandi")
+                            {
+                                <span class="badge bg-success">Tamamlandı</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-secondary">@g.Durum</span>
+                            }
+                        </td>
+                        <td>
+                            @(g.Personel != null ? g.Personel.Ad + " " + g.Personel.Soyad : "Atanmamış")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

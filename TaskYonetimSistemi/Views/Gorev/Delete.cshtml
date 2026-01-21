@@ -1,0 +1,39 @@
+﻿@model TaskYonetimSistemi.Models.Gorev
+
+<div class="container mt-4">
+    <div class="alert alert-danger">
+        <h3>Bu görevi silmek istediğinize emin misiniz?</h3>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Başlık:</dt>
+                <dd class="col-sm-9">@Model.Baslik</dd>
+
+                <dt class="col-sm-3">Açıklama:</dt>
+                <dd class="col-sm-9">@Model.Aciklama</dd>
+
+                <dt class="col-sm-3">Atanan Kişi:</dt>
+                <dd class="col-sm-9">
+                    @if (Model.Personel != null)
+                    {
+                        <span>@Model.Personel.Ad @Model.Personel.Soyad</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Yok</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <br />
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Evet, Görevi Sil</button>
+        <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+    </form>
+</div>
